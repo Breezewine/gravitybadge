@@ -1,0 +1,18 @@
+{
+  "gravitybadge": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./bin/emit-event.mjs",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./bin/emit-event.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+probe/
+_audit_*/
+_reference_*/
+_verify_*/
+*.log
+*.jsonl
+.DS_Store
+Thumbs.db

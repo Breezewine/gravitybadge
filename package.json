@@ -1,0 +1,29 @@
+{
+  "name": "gravitybadge",
+  "version": "0.1.0",
+  "description": "Standalone Windows taskbar completion badge plugin and daemon for Google Antigravity.",
+  "type": "module",
+  "homepage": "https://github.com/Breezewine/gravitybadge",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Breezewine/gravitybadge.git"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {},
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e-inspect": "node tests/e2e-inspect-bridge.mjs",
+    "pack": "node scripts/pack.mjs",
+    "build:installer": "node scripts/build-installer.mjs",
+    "install:plugin": "node install.mjs install",
+    "uninstall:plugin": "node install.mjs uninstall",
+    "status": "node install.mjs status",
+    "doctor": "node install.mjs doctor",
+    "relaunch": "node install.mjs relaunch",
+    "clear": "node install.mjs clear",
+    "test-badge": "node install.mjs test-badge"
+  },
+  "license": "MIT"
+}

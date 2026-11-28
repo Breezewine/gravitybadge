@@ -1,0 +1,14 @@
+{
+  "name": "gravitybadge",
+  "displayName": "GravityBadge",
+  "version": "0.1.0",
+  "description": "Windows taskbar completion badge plugin for Antigravity: counts finished background sessions and clears unread badges when you return.",
+  "homepage": "https://github.com/Breezewine/gravitybadge",
+  "repository": "https://github.com/Breezewine/gravitybadge",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Check GravityBadge daemon status and diagnostics",
+    "Test displaying a completion badge of 3 on the Antigravity taskbar icon",
+    "Clear all unread GravityBadge taskbar counters"
+  ]
+}
