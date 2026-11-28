@@ -1,4 +1,4 @@
-# GravityBadge
+# AntiGravityBadge
 
 [![Release](https://img.shields.io/badge/release-v0.1.0-111111.svg)](https://github.com/Breezewine/gravitybadge/releases)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.34%2B-3F6E7A.svg)](https://antigravity.google/)
@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4.svg)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-为 **Google Antigravity**（Windows 10 / 11）提供任务完成任务栏数字角标。后台对话完成时，在 Antigravity 原任务栏图标上显示高清数字角标（`1`～`9`、`9+`），点击进入对应对话后自动消除。
+为 **Google Antigravity** 提供任务完成任务栏数字角标。后台对话完成时，在 Antigravity 原任务栏图标上显示高清数字角标（`1`～`9`、`9+`），点击进入对应对话后自动消除。
 
 ![GravityBadge Windows 任务栏角标效果](assets/preview-taskbar-badge.png)
 
