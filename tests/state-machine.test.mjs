@@ -264,3 +264,76 @@ test('UnreadStateMachine handles focus clearing, foreground suppression, 9+, and
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
+
+test('subagents and Nano Banana child calls never inflate badge count or leave stuck unread items', () => {
+  const sm = new UnreadStateMachine();
+  sm.handleWindowFocus({ focused: false, activeConversationId: null });
+
+  const convA = 'e8188ff8-859a-48da-8192-152efd5d4329';
+  const nanoChild1 = 'a39b9aeb-b776-4744-8417-89a38987a293';
+  const nanoChild2 = '816cb60d-24c4-46d4-98be-0c7238fc857d';
+  const convB = '2700bbc2-54ee-4aa0-acb3-4f380c2f72ad';
+  const convBSubagent = 'bbbbbbbb-1111-2222-3333-444444444444';
+
+  // Two Nano Banana / subagent stops inside convA are ignored
+  assert.equal(
+    sm.handleStop({
+      conversationId: nanoChild1,
+      parentConversationId: convA,
+      rootConversationId: convA,
+      terminationReason: 'NO_TOOL_CALL',
+      fullyIdle: true,
+    }),
+    false,
+  );
+  assert.equal(
+    sm.handleStop({
+      conversationId: nanoChild2,
+      rootConversationId: convA,
+      terminationReason: 'NO_TOOL_CALL',
+      fullyIdle: true,
+    }),
+    false,
+  );
+  assert.equal(sm.getCount(), 0);
+
+  // Another conversation B runs a subagent (ignored) and finishes itself (counted once)
+  assert.equal(
+    sm.handleStop({
+      conversationId: convBSubagent,
+      isSubagent: true,
+      terminationReason: 'NO_TOOL_CALL',
+      fullyIdle: true,
+    }),
+    false,
+  );
+  assert.equal(
+    sm.handleStop({
+      conversationId: convB,
+      rootConversationId: convB,
+      terminationReason: 'NO_TOOL_CALL',
+      fullyIdle: true,
+    }),
+    true,
+  );
+  assert.equal(sm.getCount(), 1);
+
+  // Parent conversation A finishes -> total count is 2 (not 5)
+  assert.equal(
+    sm.handleStop({
+      conversationId: convA,
+      rootConversationId: convA,
+      terminationReason: 'NO_TOOL_CALL',
+      fullyIdle: true,
+    }),
+    true,
+  );
+  assert.equal(sm.getCount(), 2);
+
+  // Entering convA reduces badge to 1, entering convB reduces badge cleanly to 0
+  sm.handleWindowFocus({ focused: true, activeConversationId: convA });
+  assert.equal(sm.getCount(), 1);
+  sm.handleWindowFocus({ focused: true, activeConversationId: convB });
+  assert.equal(sm.getCount(), 0);
+  assert.equal(sm.getBadgeText(), '');
+});

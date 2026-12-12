@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { formatBadgeText } from './badge-composer.mjs';
+import { isSubagentMetadata } from './subagent-detector.mjs';
 
 const CANCELED_SUPPRESS_TTL_MS = 15000;
 const CANCEL_ROLLBACK_WINDOW_MS = 5000;
@@ -36,6 +37,9 @@ export class UnreadStateMachine {
   handleStop(payload = {}) {
     const id = typeof payload.conversationId === 'string' ? payload.conversationId.trim() : '';
     if (!id) return false;
+    if (isSubagentMetadata({ ...payload, conversationId: id })) {
+      return false;
+    }
 
     const nowMs = Date.now();
     this._pruneCanceledSuppress(nowMs);

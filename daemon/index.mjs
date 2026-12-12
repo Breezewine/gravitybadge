@@ -11,6 +11,7 @@ import { UnreadStateMachine } from './state-machine.mjs';
 import { startCancelWatcher } from './cancel-watcher.mjs';
 import { InspectBridge } from './inspect-bridge.mjs';
 import { createIpcServer, sendPipeCommand } from './ipc-server.mjs';
+import { detectSubagentFromDisk, isSubagentMetadata } from './subagent-detector.mjs';
 import { ensureWin32InspectShortcuts } from './win32-persistence.mjs';
 
 function getCliArg(flag, fallback = null) {
@@ -46,6 +47,25 @@ export async function runDaemon(options = {}) {
     clearMode: config.clearMode,
   });
   sm.loadFromDisk(statePath);
+
+  const detectSubagentOptions = options.conversationsDirs
+    ? { conversationsDirs: options.conversationsDirs }
+    : {};
+
+  if (!options.disableSubagentLookup) {
+    let pruned = 0;
+    for (const session of sm.getSnapshot().unreadSessions) {
+      if (await detectSubagentFromDisk(session.conversationId, detectSubagentOptions)) {
+        if (sm.clearConversation(session.conversationId)) {
+          pruned += 1;
+        }
+      }
+    }
+    if (pruned > 0) {
+      sm.saveToDisk(statePath);
+      log(`Pruned ${pruned} subagent session(s) on startup -> count=${sm.getCount()}`);
+    }
+  }
 
   let bridge;
   let focusFallbackTimer = null;
@@ -115,9 +135,33 @@ export async function runDaemon(options = {}) {
       if (eventName === 'PreInvocation') {
         changed = sm.handlePreInvocation(msg.payload);
       } else {
+        const payload = msg.payload && typeof msg.payload === 'object' ? { ...msg.payload } : {};
+        const reason = String(payload.terminationReason || '');
+        const maybeCountable =
+          payload.fullyIdle === true &&
+          (reason === 'NO_TOOL_CALL' ||
+            (config.countErrors && (reason === 'ERROR' || reason === 'MAX_INVOCATIONS')));
+        const hasPositiveRoot =
+          typeof payload.rootConversationId === 'string' &&
+          payload.rootConversationId.trim() !== '' &&
+          payload.rootConversationId.trim() === String(payload.conversationId || '').trim() &&
+          !payload.parentConversationId;
+
+        let isSubagent = isSubagentMetadata(payload);
+        if (!isSubagent && !hasPositiveRoot && maybeCountable && !options.disableSubagentLookup) {
+          isSubagent = await detectSubagentFromDisk(payload.conversationId, detectSubagentOptions);
+          if (isSubagent) {
+            payload.isSubagent = true;
+          }
+        }
+        if (isSubagent) {
+          log(`Ignored subagent Stop conv=${convShort} reason=${reason || '-'}`);
+          return;
+        }
+
         if (
-          msg.payload?.fullyIdle === true &&
-          msg.payload?.terminationReason === 'NO_TOOL_CALL' &&
+          payload.fullyIdle === true &&
+          payload.terminationReason === 'NO_TOOL_CALL' &&
           bridge.connected &&
           bridge.bridgeInstalled
         ) {
@@ -129,7 +173,7 @@ export async function runDaemon(options = {}) {
             }
           } catch {}
         }
-        changed = sm.handleStop(msg.payload);
+        changed = sm.handleStop(payload);
       }
       if (changed) {
         log(

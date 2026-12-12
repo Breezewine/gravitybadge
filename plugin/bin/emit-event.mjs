@@ -54,6 +54,50 @@ function sendHookEvent(message, pipeName, authToken) {
   });
 }
 
+async function lookupConversationParent(conversationId, timeoutMs = 120) {
+  const id = typeof conversationId === 'string' ? conversationId.trim() : '';
+  const lsAddress = process.env.ANTIGRAVITY_LS_ADDRESS || '';
+  const csrfToken = process.env.ANTIGRAVITY_CSRF_TOKEN || '';
+  if (!id || !lsAddress || !csrfToken) return null;
+
+  try {
+    const baseUrl = /^https?:\/\//i.test(lsAddress) ? lsAddress : `http://${lsAddress}`;
+    const res = await fetch(`${baseUrl}/product.v1.ConversationService/GetConversation`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Connect-Protocol-Version': '1',
+        'x-antigravity-csrf-token': csrfToken,
+      },
+      body: JSON.stringify({ conversationId: id }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const meta = data && typeof data.metadata === 'object' ? data.metadata : null;
+    if (!meta) return null;
+
+    const parentConversationId =
+      typeof meta.parentConversationId === 'string' ? meta.parentConversationId.trim() : '';
+    const rootConversationId =
+      typeof meta.rootConversationId === 'string' ? meta.rootConversationId.trim() : '';
+    const isSubagent = Boolean(
+      (parentConversationId && parentConversationId !== id) ||
+        (rootConversationId && rootConversationId !== id),
+    );
+
+    return {
+      parentConversationId: parentConversationId || null,
+      rootConversationId: rootConversationId || null,
+      isSubagent,
+    };
+  } catch {
+    // Strictly fail open: never delay or break Antigravity's Stop hook.
+    return null;
+  }
+}
+
 async function main() {
   const pipeName = getArgValue('--pipe', process.env.GRAVITYBADGE_PIPE || DEFAULT_PIPE);
   const authToken = readToken();
@@ -70,6 +114,27 @@ async function main() {
   const hookEventName = payload.hookEventName || 'Stop';
 
   if (payload && typeof payload === 'object' && Object.keys(payload).length > 0) {
+    if (
+      hookEventName === 'Stop' &&
+      typeof payload.conversationId === 'string' &&
+      payload.conversationId.trim() &&
+      payload.terminationReason !== 'USER_CANCELED' &&
+      payload.fullyIdle !== false
+    ) {
+      const parentInfo = await lookupConversationParent(payload.conversationId);
+      if (parentInfo) {
+        if (parentInfo.parentConversationId) {
+          payload.parentConversationId = parentInfo.parentConversationId;
+        }
+        if (parentInfo.rootConversationId) {
+          payload.rootConversationId = parentInfo.rootConversationId;
+        }
+        if (parentInfo.isSubagent) {
+          payload.isSubagent = true;
+        }
+      }
+    }
+
     await sendHookEvent({
       type: 'hook-event',
       hookEventName,

@@ -1,9 +1,9 @@
 ---
 name: gravitybadge
-description: Deploy, verify, upgrade, or uninstall GravityBadge — the standalone Windows taskbar completion badge plugin and daemon for Google Antigravity (v0.1.0).
+description: Deploy, verify, upgrade, or uninstall GravityBadge — the standalone Windows taskbar completion badge plugin and daemon for Google Antigravity (v0.1.1).
 ---
 
-# GravityBadge Agent Deployment Guide (`v0.1.0`)
+# GravityBadge Agent Deployment Guide (`v0.1.1`)
 
 Repository: `https://github.com/Breezewine/gravitybadge`
 
@@ -23,15 +23,15 @@ node --version
 
 ### Option A: Windows Setup EXE
 
-Download `gravitybadge-v0.1.0-setup.exe` from `https://github.com/Breezewine/gravitybadge/releases` and run it for the current user.
+Download `gravitybadge-v0.1.1-setup.exe` from `https://github.com/Breezewine/gravitybadge/releases` and run it for the current user.
 
 ### Option B: ZIP Release
 
-`gravitybadge-v0.1.0.zip` already contains the top-level `gravitybadge-v0.1.0/` folder:
+`gravitybadge-v0.1.1.zip` already contains the top-level `gravitybadge-v0.1.1/` folder:
 
 ```powershell
-Expand-Archive .\gravitybadge-v0.1.0.zip -DestinationPath . -Force
-Set-Location .\gravitybadge-v0.1.0
+Expand-Archive .\gravitybadge-v0.1.1.zip -DestinationPath . -Force
+Set-Location .\gravitybadge-v0.1.1
 node install.mjs doctor
 node install.mjs install
 ```

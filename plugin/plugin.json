@@ -1,7 +1,7 @@
 {
   "name": "gravitybadge",
   "displayName": "GravityBadge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Windows taskbar completion badge plugin for Antigravity: counts finished background sessions and clears unread badges when you return.",
   "homepage": "https://github.com/Breezewine/gravitybadge",
   "repository": "https://github.com/Breezewine/gravitybadge",

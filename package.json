@@ -1,6 +1,6 @@
 {
   "name": "gravitybadge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Standalone Windows taskbar completion badge plugin and daemon for Google Antigravity.",
   "type": "module",
   "homepage": "https://github.com/Breezewine/gravitybadge",
